@@ -31,7 +31,8 @@ async function clickWhenVisible(page, sel, timeout) {
     await page.waitForFunction(
         s => { const el = document.querySelector(s); return el && el.offsetParent !== null; },
         { timeout: timeout || 8000 }, sel);
-    await page.click(sel);
+    // a keresessel egy lepesben kattint: a nevtablak gombjai gyakran ujrarajzolodnak
+    await page.evaluate(s => document.querySelector(s).click(), sel);
 }
 
 (async () => {
@@ -149,6 +150,12 @@ async function clickWhenVisible(page, sel, timeout) {
     const sideBids = await pages[3].evaluate(() => document.getElementById('info-licit').innerText);
     assert(sideBids.includes('Licitmenet') && sideBids.includes('1'),
         'a licitmenet jatek kozben a bal oldalon lathato');
+    await pages[3].click('#info-licit');
+    const bidPop = await pages[3].evaluate(() =>
+        getComputedStyle(document.getElementById('bidpop-modal')).display !== 'none' &&
+        document.getElementById('bidpop-body').innerText.includes('Passz'));
+    assert(bidPop, 'a licitmenet kattintasra nagyban megnyilik');
+    await pages[3].click('#bidpop-close');
     // Meg 7 lap: osszesen ket teljes utes
     for (let c = 0; c < 7; c++) {
         await playOne();
@@ -191,7 +198,7 @@ async function clickWhenVisible(page, sel, timeout) {
     await pages[1].screenshot({ path: OUT + '/ui-6-reveal.png' });
 
     // Uj parti gomb proba (az eredmenyablakbol)
-    await pages[2].click('#result-ujparti');
+    await clickWhenVisible(pages[2], '#result-ujparti'); // minden oldal maga varja ki az asztal uruleset
     await pages[0].waitForFunction(() => document.querySelectorAll('#fanR0 .card').length === 13
         && document.querySelectorAll('.dummy-fan .card').length === 0);
     assert(true, 'Uj parti gomb: ujraosztas tortent');
@@ -220,6 +227,26 @@ async function clickWhenVisible(page, sel, timeout) {
         'a Pontozas gomb megnyitja a magyar puskat');
     await pages[0].screenshot({ path: OUT + '/ui-9-puska.png' });
     await pages[0].click('#score-close');
+    // A bal oldali eredmenylap kattintasra nagyban is megnyilik
+    await pages[0].click('#info-chicago');
+    const bigRows = await pages[0].evaluate(() =>
+        getComputedStyle(document.getElementById('sheet-modal')).display !== 'none' &&
+        document.querySelectorAll('#sheet-body table.sheet tr').length);
+    assert(bigRows === 3, 'az eredmenylap kattintasra nagyban megnyilik (' + bigRows + ' sor)');
+    const nav = await pages[0].evaluate(() => ({
+        label: document.querySelector('#sheet-body .sheet-nav span').innerText,
+        disabled: Array.from(document.querySelectorAll('#sheet-body .sheet-nav button')).map(b => b.disabled).join()
+    }));
+    assert(nav.label === '1. kör' && nav.disabled === 'true,true',
+        'egy kornel a lapozo nyilak tiltva (' + nav.label + ', ' + nav.disabled + ')');
+    await pages[0].click('#sheet-close');
+    // Unnepi tema: alapbol be, a gombbal ki- es bekapcsolhato
+    const fest = [await pages[0].evaluate(() => document.body.classList.contains('festive'))];
+    await pages[0].click('#festive-butt');
+    fest.push(await pages[0].evaluate(() => document.body.classList.contains('festive')));
+    await pages[0].click('#festive-butt');
+    fest.push(await pages[0].evaluate(() => document.body.classList.contains('festive')));
+    assert(fest.join() === 'true,false,true', 'unnepi tema: alapbol be, a gomb ki-be kapcsolja (' + fest.join() + ')');
     const backs3 = await pages[1].evaluate(() => document.querySelectorAll('.cardback').length);
     assert(backs3 === 39, 'uj partiban ujra 39 hatlap latszik vizszintesen (' + backs3 + ')');
 
@@ -252,8 +279,10 @@ async function clickWhenVisible(page, sel, timeout) {
     const resultText = await pages[1].$eval('#result-lines', el => el.innerText);
     assert(resultText.includes('Bemondás') && /Eredmény: ((É-D|K-NY): \+\d+|0) pont/.test(resultText),
         'eredmenyablak: "' + resultText.replace(/\n/g, ' | ') + '"');
+    const resRows = await pages[1].evaluate(() => document.querySelectorAll('#result-sheet table.sheet tr').length);
+    assert(resRows >= 3, 'az eredmenyablakban latszik a kor eredmenylapja (' + resRows + ' sor)');
     await pages[1].screenshot({ path: OUT + '/ui-5-eredmeny.png' });
-    await pages[2].click('#result-ujparti');
+    await clickWhenVisible(pages[2], '#result-ujparti'); // minden oldal maga varja ki az asztal uruleset
     await pages[0].waitForFunction(() => {
         const el = document.getElementById('result-modal');
         return el.style.display === 'none' && document.querySelectorAll('#fanR0 .card').length === 13;
@@ -302,7 +331,7 @@ async function clickWhenVisible(page, sel, timeout) {
     const kickText = await pages[0].$eval('#plateR1 .kick-btn', b => b.innerText);
     assert(kickText === 'Elküld', 'a megszakadt jatekos mellett Elkuld gomb van (' + kickText + ')');
     await pages[0].screenshot({ path: OUT + '/ui-8-megszakadt.png' });
-    await pages[0].click('#plateR1 .kick-btn');
+    await clickWhenVisible(pages[0], '#plateR1 .kick-btn');
     await clickWhenVisible(pages[0], '#bot-1');
     await pages[0].waitForFunction(() =>
         document.getElementById('plateR1').innerText.includes('bot'));

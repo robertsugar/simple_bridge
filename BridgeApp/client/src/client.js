@@ -463,32 +463,75 @@ function renderInfo() { // bal oldali nagy betus jatekinfo
         t.innerHTML = '';
     }
     const lic = document.getElementById('info-licit');
-    lic.innerHTML = (playing && bids.length > 0) ? 'Licitmenet:' + bidTableHtml() : '';
+    lic.innerHTML = (playing && bids.length > 0) ? 'Licitmenet &#128269;' + bidTableHtml() : '';
 }
 
-function renderScoreSheet() { // Chicago eredmenylap a bal oldalon: a kor leosztasai es az osszegek
-    const el = document.getElementById('info-chicago');
-    if (!inGame || chicago === null || (chicago.rows.length === 0 && chicago.round === 1)) {
-        el.innerHTML = '';
-        return;
-    }
+function roundsList() { // a lezart korok es a futo kor, idorendben
+    return (chicago.past || []).concat([{ round: chicago.round, rows: chicago.rows, roundTotal: chicago.roundTotal }]);
+}
+
+// Egy kor eredmenylapjanak tablazata; full: szkorhelyzet oszloppal is;
+// withTotal: a "Mind összesen" sor (csak a futo kornal)
+function scoreTableHtml(rd, full, withTotal) {
     const vulShort = v => v[0] && v[1] ? 'mind' : (v[0] ? 'É-D' : (v[1] ? 'K-NY' : '–'));
-    let html = 'Eredménylap (' + chicago.round + '. kör):<table><tr><th>#</th><th>Bell</th>' +
+    const span = full ? 4 : 3;
+    let html = '<table class="sheet"><tr><th>#</th>' + (full ? '<th>Bell</th>' : '') +
         '<th>Felvétel</th><th>Ered.</th><th>É-D</th><th>K-NY</th></tr>';
-    chicago.rows.forEach(r => {
+    rd.rows.forEach(r => {
         const k = r.kontraLevel === 1 ? 'X' : (r.kontraLevel === 2 ? 'XX' : '');
         const diff = r.diff === 0 ? '=' : (r.diff > 0 ? '+' + r.diff : String(r.diff));
-        html += '<tr><td>' + r.dealNo + '</td><td>' + vulShort(r.vul) + '</td><td>' +
+        html += '<tr><td>' + r.dealNo + '</td>' + (full ? '<td>' + vulShort(r.vul) + '</td>' : '') + '<td>' +
             r.level + DENOM_LABELS[r.denom] + k + ' ' + SEAT_LETTERS[r.declarerSeat] + '</td><td>' + diff +
             '</td><td>' + (r.pts[0] || '') + '</td><td>' + (r.pts[1] || '') + '</td></tr>';
     });
-    html += '<tr class="sum"><td colspan="4">Kör összesen</td><td>' + chicago.roundTotal[0] +
-        '</td><td>' + chicago.roundTotal[1] + '</td></tr>';
-    if (chicago.round > 1) {
-        html += '<tr class="sum"><td colspan="4">Mind összesen</td><td>' + chicago.total[0] +
+    html += '<tr class="sum"><td colspan="' + span + '">Kör összesen</td><td>' + rd.roundTotal[0] +
+        '</td><td>' + rd.roundTotal[1] + '</td></tr>';
+    if (withTotal && chicago.round > 1) {
+        html += '<tr class="sum"><td colspan="' + span + '">Mind összesen</td><td>' + chicago.total[0] +
             '</td><td>' + chicago.total[1] + '</td></tr>';
     }
-    el.innerHTML = html + '</table>';
+    return html + '</table>';
+}
+
+// Lapozhato eredmenylap (felugro ablak es eredmenyablak): melyik kort mutatja; alapbol a futot
+const sheetView = { 'sheet-body': 0, 'result-sheet': 0 };
+function renderSheetViewer(elId) {
+    const rounds = roundsList();
+    const i = Math.max(0, Math.min(sheetView[elId], rounds.length - 1));
+    sheetView[elId] = i;
+    const last = i === rounds.length - 1;
+    document.getElementById(elId).innerHTML = '<div class="sheet-nav">' +
+        '<button data-dir="-1"' + (i === 0 ? ' disabled' : '') + ' title="Előző kör">&#9664;</button>' +
+        '<span>' + rounds[i].round + '. kör' + (last ? '' : ' (lezárt)') + '</span>' +
+        '<button data-dir="1"' + (last ? ' disabled' : '') + ' title="Következő kör">&#9654;</button></div>' +
+        scoreTableHtml(rounds[i], true, last);
+}
+function openSheetViewer(elId) { // a futo korral nyit
+    sheetView[elId] = roundsList().length - 1;
+    renderSheetViewer(elId);
+}
+['sheet-body', 'result-sheet'].forEach(id => {
+    document.getElementById(id).addEventListener('click', (e) => { // lapozas a nyilakkal
+        const dir = Number(e.target.dataset.dir);
+        if (!dir || e.target.disabled) return;
+        e.preventDefault();
+        sheetView[id] += dir;
+        renderSheetViewer(id);
+    });
+});
+
+function hasScoreSheet() { // van-e mar mit mutatni az eredmenylapon
+    return inGame && chicago !== null && (chicago.rows.length > 0 || chicago.round > 1);
+}
+
+function renderScoreSheet() { // bal oldali eredmenylap; kattintasra nagyban is megnyilik
+    const el = document.getElementById('info-chicago');
+    if (!hasScoreSheet()) {
+        el.innerHTML = '';
+        return;
+    }
+    el.innerHTML = '<div class="sheet-title">Eredménylap (' + chicago.round + '. kör) &#128269;</div>' +
+        scoreTableHtml(roundsList().pop(), false, true);
 }
 
 function denomAllowed(level, denom) { // magasabb-e ez a licit a jelenleginel
@@ -664,6 +707,52 @@ document.getElementById('score-help-butt').addEventListener('click', (e) => {
 document.getElementById('score-close').addEventListener('click', (e) => {
     e.preventDefault();
     hideDiv('score-modal');
+});
+document.getElementById('info-chicago').addEventListener('click', () => { // eredmenylap nagyban
+    if (!hasScoreSheet()) return;
+    openSheetViewer('sheet-body');
+    showDiv('sheet-modal', 'flex');
+});
+document.getElementById('info-licit').addEventListener('click', () => { // licitmenet nagyban
+    if (bids.length === 0) return;
+    document.getElementById('bidpop-body').innerHTML = bidTableHtml();
+    showDiv('bidpop-modal', 'flex');
+});
+document.getElementById('bidpop-close').addEventListener('click', (e) => {
+    e.preventDefault();
+    hideDiv('bidpop-modal');
+});
+document.getElementById('sheet-close').addEventListener('click', (e) => {
+    e.preventDefault();
+    hideDiv('sheet-modal');
+});
+
+// Unnepi tema: hoeses, fenyfuzer, piros-feher hatlapok; ki-be kapcsolhato, a bongeszo megjegyzi
+function setFestive(on) {
+    document.body.classList.toggle('festive', on);
+    try { localStorage.setItem('festive', on ? '1' : '0'); } catch (e) { }
+}
+(function buildFestive() { // hopelyhek es izzok egyszer; csak a festive osztaly mutatja oket
+    const snow = document.getElementById('snow');
+    for (let i = 0; i < 40; i++) {
+        const f = document.createElement('span');
+        f.className = 'flake';
+        f.textContent = i % 3 === 0 ? '\u2744' : '\u2022';
+        f.style.left = (Math.random() * 100) + 'vw';
+        f.style.fontSize = (10 + Math.random() * 14) + 'px';
+        f.style.animationDuration = (9 + Math.random() * 10) + 's';
+        f.style.animationDelay = (-Math.random() * 19) + 's'; // ne egyszerre induljanak
+        snow.appendChild(f);
+    }
+    const garland = document.getElementById('garland');
+    for (let i = 0; i < 48; i++) garland.appendChild(document.createElement('span'));
+    let on = true; // alapbol be
+    try { on = localStorage.getItem('festive') !== '0'; } catch (e) { }
+    setFestive(on);
+})();
+document.getElementById('festive-butt').addEventListener('click', (e) => {
+    e.preventDefault();
+    setFestive(!document.body.classList.contains('festive'));
 });
 document.getElementById('leave-no').addEventListener('click', (e) => {
     e.preventDefault();
@@ -850,6 +939,8 @@ const onEntrySubmitted = (e) => {
                         '</b> (' + data.declarerName + ')</div>' +
                         '<div>A felvevők ' + '<b>' + data.declTricks + '</b> ütést vittek (kellett: ' + data.needed + ')</div>' +
                         '<div>Eredmény: <b>' + ptsTxt + '</b></div>' + roundTxt;
+                    if (hasScoreSheet()) openSheetViewer('result-sheet');
+                    else document.getElementById('result-sheet').innerHTML = '';
                     showDiv('result-modal', 'flex');
                 }
             };

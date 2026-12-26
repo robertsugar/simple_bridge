@@ -79,29 +79,49 @@ body {
     font-size: 20px;
     margin: -8px 0 14px 0;
 }
-/* Chicago eredmenylap a bal oldalon */
-#info-chicago {
-    font-size: 15px;
-    margin-bottom: 14px;
-}
-#info-chicago table {
+/* Chicago eredmenylap: bal oldalon kicsiben (kattintasra nagyban), es az eredmenyablakban */
+table.sheet {
     width: 100%;
     border-collapse: collapse;
     text-align: center;
     background-color: white;
+    color: black;
     margin-top: 4px;
-    font-size: 12px;
 }
-#info-chicago th {
-    padding: 2px 1px;
-    border-bottom: 1px solid #cccccc;
+table.sheet th {
+    padding: 2px 4px;
+    border-bottom: 1px solid #aaaaaa;
 }
-#info-chicago td {
-    padding: 1px;
+table.sheet td {
+    padding: 2px 4px;
 }
-#info-chicago tr.sum td {
+table.sheet tr.sum td {
     font-weight: bold;
-    border-top: 1px solid #cccccc;
+    border-top: 1px solid #aaaaaa;
+}
+#info-chicago {
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+#info-chicago .sheet-title {
+    font-size: 16px;
+    font-weight: bold;
+}
+#info-chicago table.sheet {
+    font-size: 15px;
+}
+#info-chicago:hover table.sheet {
+    outline: 3px solid #f0c33a;
+}
+#result-sheet table.sheet {
+    font-size: 20px;
+    margin-top: 12px;
+}
+#sheet-body table.sheet {
+    font-size: 26px;
+}
+#sheet-body table.sheet th, #sheet-body table.sheet td {
+    padding: 6px 16px;
 }
 /* Bellben levo vonal: piros ulesbetu (nevtabla es licittabla) */
 .plate.vul .badge {
@@ -579,7 +599,7 @@ th.vul {
 }
 
 /* Megerosites (Uj parti) es kieses ablakok */
-#confirm-modal, #leave-modal, #score-modal {
+#confirm-modal, #leave-modal, #score-modal, #sheet-modal, #bidpop-modal {
     display: none;
     position: fixed;
     top: 0;
@@ -591,7 +611,7 @@ th.vul {
     justify-content: center;
     z-index: 120;
 }
-#confirm-box, #leave-box {
+#confirm-box, #leave-box, #sheet-box, #bidpop-box {
     background-color: white;
     border: 3px solid #7a5c00;
     border-radius: 12px;
@@ -599,9 +619,9 @@ th.vul {
     text-align: center;
     font-size: 23px;
     color: black;
-    max-width: 560px;
+    max-width: 760px;
 }
-#confirm-title, #leave-title, #score-title {
+#confirm-title, #leave-title, #score-title, #sheet-title, #bidpop-title {
     font-size: 27px;
     font-weight: bold;
     margin-bottom: 14px;
@@ -716,4 +736,147 @@ th.vul {
     font-size: 18px;
     padding: 6px 20px;
     cursor: pointer;
+}
+/* Lapozas a korok kozott: ◀ N. kor ▶ */
+.sheet-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-weight: bold;
+}
+.sheet-nav button {
+    font-size: 20px;
+    padding: 2px 14px;
+    cursor: pointer;
+}
+#result-sheet .sheet-nav {
+    margin-top: 10px;
+    font-size: 20px;
+}
+/* Licitmenet: bal oldalon kattinthato, felugro ablakban nagyban */
+#info-licit {
+    cursor: pointer;
+}
+#info-licit:hover table {
+    outline: 3px solid #f0c33a;
+}
+#bidpop-body table {
+    border-collapse: collapse;
+    text-align: center;
+    margin: 0 auto;
+    font-size: 28px;
+}
+#bidpop-body th, #bidpop-body td {
+    padding: 6px 22px;
+    font-weight: bold;
+}
+#bidpop-body th {
+    border-bottom: 1px solid #aaaaaa;
+}
+#bidpop-body th .th-name {
+    display: block;
+    font-size: 16px;
+    font-weight: normal;
+}
+#sheet-close, #bidpop-close {
+    margin-top: 16px;
+    font-size: 20px;
+    padding: 8px 24px;
+    cursor: pointer;
+}
+
+/* Unnepi tema (body.festive): hoeses, fenyfuzer, piros-feher hatlapok, udvozlet.
+   A piros ulesbetu tovabbra is csak a bellben levo vonalat jelzi. */
+.sidebar {
+    position: relative;
+}
+#festive-butt {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 18px;
+    padding: 2px 7px;
+    cursor: pointer;
+}
+#festive-greeting, #snow, #garland {
+    display: none;
+}
+body.festive #festive-greeting {
+    display: block;
+    padding: 10px 40px 0 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #b3122e;
+}
+body.festive .sidebar {
+    background-color: #f3f7fb;
+}
+body.festive .game-place {
+    background: radial-gradient(circle at 50% 40%, #3f9146, #24602a);
+}
+body.festive .cardback {
+    background: repeating-linear-gradient(45deg, #b3122e 0 7px, #ffffff 7px 10px);
+}
+body.festive #result-box {
+    border-color: #b3122e;
+    box-shadow: 0 0 0 6px #1f6b2a;
+}
+body.festive #result-title::before {
+    content: '\1F384  ';
+}
+body.festive #result-title::after {
+    content: '  \1F384';
+}
+/* Hoeses: a hopelyhek a kepernyo tetejerol lassan lehullanak, kattintast nem fognak el */
+body.festive #snow {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 50;
+}
+#snow .flake {
+    position: absolute;
+    top: -30px;
+    color: white;
+    opacity: 0.85;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.3);
+    animation-name: snowfall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes snowfall {
+    to { transform: translate(40px, 105vh); }
+}
+/* Fenyfuzer a jatekter tetejen: villogo szines izzok egy zsinoron */
+body.festive #garland {
+    display: flex;
+    justify-content: space-between;
+    align-self: stretch;
+    height: 16px;
+    margin: 0 -10px 2px -10px;
+    padding: 0 8px;
+    background: linear-gradient(transparent 4px, #1f3d1f 4px, #1f3d1f 6px, transparent 6px);
+}
+#garland span {
+    width: 9px;
+    height: 13px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background-color: currentColor;
+    box-shadow: 0 0 7px 1px currentColor;
+    animation: twinkle 1.6s ease-in-out infinite alternate;
+}
+#garland span:nth-child(4n+1) { color: #ff3b3b; }
+#garland span:nth-child(4n+2) { color: #ffd23b; animation-delay: 0.4s; }
+#garland span:nth-child(4n+3) { color: #3bb4ff; animation-delay: 0.8s; }
+#garland span:nth-child(4n) { color: #4cff6a; animation-delay: 1.2s; }
+@keyframes twinkle {
+    from { opacity: 1; }
+    to { opacity: 0.35; }
 }

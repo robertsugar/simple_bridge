@@ -70,7 +70,7 @@ let history = [];          // visszavonashoz: {snap, actor} minden akcio elott
 // Chicago kor: 4 leosztas; a pontok a ket ules-vonalhoz (0-2, 1-3) tartoznak.
 // Az oszto csak lezart leosztas utan lep tovabb (korpassznal, felbehagyott
 // partinal ugyanaz oszt ujra, a leosztas sorszama marad)
-let chicago = { round: 1, dealNo: 1, rows: [], roundTotal: [0, 0], total: [0, 0] };
+let chicago = { round: 1, dealNo: 1, rows: [], roundTotal: [0, 0], total: [0, 0], past: [] }; // past: a lezart korok
 let vul = [false, false];  // a futo leosztas szkorhelyzete: [0-2 bellben, 1-3 bellben]
 let dealSeated = [];       // a futo leosztasban ult emberek nevei: kibickent sem latjak minden lapot
 
@@ -281,7 +281,7 @@ function resyncAll() { // teljes ujraszinkronizalas mindenkinek (visszavonas uta
 function chicagoState() { // a kliensnek: kor, leosztas, szkorhelyzet, eredmenylap
     return {
         round: chicago.round, dealNo: chicago.dealNo, vul: vul,
-        rows: chicago.rows, roundTotal: chicago.roundTotal, total: chicago.total
+        rows: chicago.rows, roundTotal: chicago.roundTotal, total: chicago.total, past: chicago.past
     };
 }
 
@@ -391,7 +391,8 @@ function newGame() {
     lastDealAt = Date.now();
     gameNo++;
     currentDealer = dealer;
-    if (chicago.rows.length === 4) { // a 4. leosztas utan uj kor indul
+    if (chicago.rows.length === 4) { // a 4. leosztas utan uj kor indul, a regi megmarad a visszanezeshez
+        chicago.past.push({ round: chicago.round, rows: chicago.rows, roundTotal: chicago.roundTotal });
         chicago.round++;
         chicago.rows = [];
         chicago.roundTotal = [0, 0];

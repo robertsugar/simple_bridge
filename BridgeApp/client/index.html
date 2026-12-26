@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="styles/main.css">
   </head>
   <body>
+    <div id="snow"></div>
     <div class="entry" id="entry">
       <p>Írd be a neved a belépéshez (maximum 20 karakter)</p>
       <form id="entry-form">
@@ -15,6 +16,8 @@
     </div>
     <div class="board" id="mainblock">
       <div class="sidebar">
+        <button id="festive-butt" title="Ünnepi téma be/ki">&#10052;</button>
+        <div id="festive-greeting">&#127876; Boldog karácsonyt! &#127877;</div>
         <p id="player-list"></p>
         <div id="game-info">
           <div id="info-parti"></div>
@@ -31,6 +34,7 @@
         </div>
       </div>
       <div class="game-place">
+        <div id="garland"></div>
         <div class="seat seat-top">
           <div class="fan" id="fanR2"></div>
           <div class="plate" id="plateR2"></div>
@@ -140,6 +144,20 @@
             <button id="score-close">Bezárás</button>
           </div>
         </div>
+        <div id="sheet-modal">
+          <div id="sheet-box">
+            <div id="sheet-title">Eredménylap</div>
+            <div id="sheet-body"></div>
+            <button id="sheet-close">Bezárás</button>
+          </div>
+        </div>
+        <div id="bidpop-modal">
+          <div id="bidpop-box">
+            <div id="bidpop-title">Licitmenet</div>
+            <div id="bidpop-body"></div>
+            <button id="bidpop-close">Bezárás</button>
+          </div>
+        </div>
         <div id="confirm-modal">
           <div id="confirm-box">
             <div id="confirm-title">Biztosan abbahagyjátok a mostani partit?</div>
@@ -170,6 +188,7 @@
           <div id="result-box">
             <div id="result-title">Vége a partinak!</div>
             <div id="result-lines"></div>
+            <div id="result-sheet"></div>
             <button id="result-ujparti">Új parti</button>
             <button id="result-close">Bezárás (lapok megtekintése)</button>
           </div>
